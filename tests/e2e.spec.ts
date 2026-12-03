@@ -314,7 +314,9 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
     const searchRes = await page.request.get(`/api/admin/tools?q=${ts}`);
     const searchJson = await searchRes.json();
     for (const item of searchJson.tools ?? []) {
-      await page.request.delete(`/api/admin/tools?id=${encodeURIComponent(item.id)}`);
+      await page.request.delete("/api/admin/tools", {
+        data: { id: item.id },
+      });
     }
   });
 

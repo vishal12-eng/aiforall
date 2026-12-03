@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["sql.js"],
+  outputFileTracingIncludes: {
+    "/**": ["./data/aiforall.db", "./node_modules/sql.js/dist/sql-wasm.wasm"],
+  },
   images: {
     unoptimized: true,
   },

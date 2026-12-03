@@ -35,7 +35,8 @@ yarn-error.log*
 !.env.example
 
 # local sqlite database & test artifacts
-/data/
+/data/*
+!/data/aiforall.db
 /test-results/
 /playwright-report/
 

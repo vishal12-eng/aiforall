@@ -1,11 +1,18 @@
 import crypto from "crypto";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import initSqlJs, { type Database, type SqlValue } from "sql.js";
 import { getAuthSecret } from "@/lib/env";
 import { SEED_CATEGORIES, SEED_GUIDES, SEED_TASKS, SEED_TOOLS } from "@/lib/seed-data";
 
-const DB_DIR = path.join(process.cwd(), "data");
+const BUNDLED_DB_FILE = path.join(process.cwd(), "data", "aiforall.db");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DB_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), "aiforall-data")
+  : path.join(process.cwd(), "data");
 const DB_FILE = path.join(DB_DIR, "aiforall.db");
 
 interface GlobalDbState {
@@ -616,7 +623,7 @@ export async function getLocalDb(): Promise<Database> {
         "dist",
         "sql-wasm.wasm"
       );
-      const wasmBinary = fs.readFileSync(wasmPath);
+      const wasmBinary = fs.readFileSync(/*turbopackIgnore: true*/ wasmPath);
       const SQL = await initSqlJs({
         wasmBinary: wasmBinary.buffer.slice(
           wasmBinary.byteOffset,
@@ -624,13 +631,16 @@ export async function getLocalDb(): Promise<Database> {
         ),
       });
 
-      if (!fs.existsSync(DB_DIR)) {
-        fs.mkdirSync(DB_DIR, { recursive: true });
+      if (!fs.existsSync(/*turbopackIgnore: true*/ DB_DIR)) {
+        fs.mkdirSync(/*turbopackIgnore: true*/ DB_DIR, { recursive: true });
       }
 
       let db: Database;
-      if (fs.existsSync(DB_FILE)) {
-        const fileBuffer = fs.readFileSync(DB_FILE);
+      if (fs.existsSync(/*turbopackIgnore: true*/ DB_FILE)) {
+        const fileBuffer = fs.readFileSync(/*turbopackIgnore: true*/ DB_FILE);
+        db = new SQL.Database(new Uint8Array(fileBuffer));
+      } else if (fs.existsSync(/*turbopackIgnore: true*/ BUNDLED_DB_FILE)) {
+        const fileBuffer = fs.readFileSync(/*turbopackIgnore: true*/ BUNDLED_DB_FILE);
         db = new SQL.Database(new Uint8Array(fileBuffer));
       } else {
         db = new SQL.Database();
