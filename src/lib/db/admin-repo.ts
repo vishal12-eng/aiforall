@@ -12,6 +12,7 @@ import {
 import { normalizeUrl, slugify } from "@/lib/utils";
 import type {
   AdvertisementItem,
+  LogoStatus,
   PricingModel,
   Profile,
   Report,
@@ -69,6 +70,10 @@ export async function getAdminOverview() {
       tools,
       activeTools,
       pendingVerif,
+      verifiedLogos,
+      missingLogos,
+      brokenLogos,
+      unverifiedLogos,
       cats,
       users,
       subs,
@@ -87,6 +92,22 @@ export async function getAdminOverview() {
         .from("tools")
         .select("id", { count: "exact", head: true })
         .eq("verification_status", "pending"),
+      supabase
+        .from("tools")
+        .select("id", { count: "exact", head: true })
+        .eq("logo_status", "verified"),
+      supabase
+        .from("tools")
+        .select("id", { count: "exact", head: true })
+        .eq("logo_status", "missing"),
+      supabase
+        .from("tools")
+        .select("id", { count: "exact", head: true })
+        .eq("logo_status", "broken"),
+      supabase
+        .from("tools")
+        .select("id", { count: "exact", head: true })
+        .eq("logo_status", "unverified"),
       supabase.from("categories").select("id", { count: "exact", head: true }),
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase
@@ -112,6 +133,10 @@ export async function getAdminOverview() {
       totalTools: tools.count ?? 0,
       activeTools: activeTools.count ?? 0,
       pendingVerificationTools: pendingVerif.count ?? 0,
+      verifiedLogos: verifiedLogos.count ?? 0,
+      missingLogos: missingLogos.count ?? 0,
+      brokenLogos: brokenLogos.count ?? 0,
+      unverifiedLogos: unverifiedLogos.count ?? 0,
       duplicateCount: 0,
       totalCategories: cats.count ?? 0,
       totalUsers: users.count ?? 0,
@@ -128,6 +153,10 @@ export async function getAdminOverview() {
       (SELECT COUNT(*) FROM tools) AS totalTools,
       (SELECT COUNT(*) FROM tools WHERE is_active = 1 AND status = 'published') AS activeTools,
       (SELECT COUNT(*) FROM tools WHERE verification_status = 'pending') AS pendingVerificationTools,
+      (SELECT COUNT(*) FROM tools WHERE logo_status = 'verified') AS verifiedLogos,
+      (SELECT COUNT(*) FROM tools WHERE logo_status = 'missing' OR logo_url IS NULL OR trim(logo_url) = '') AS missingLogos,
+      (SELECT COUNT(*) FROM tools WHERE logo_status = 'broken') AS brokenLogos,
+      (SELECT COUNT(*) FROM tools WHERE logo_status = 'unverified') AS unverifiedLogos,
       (SELECT COUNT(*) - COUNT(DISTINCT COALESCE(normalized_url, LOWER(website_url))) FROM tools) AS duplicateCount,
       (SELECT COUNT(*) FROM categories) AS totalCategories,
       (SELECT COUNT(*) FROM profiles) AS totalUsers,
@@ -141,6 +170,10 @@ export async function getAdminOverview() {
     totalTools: Number(row?.totalTools ?? 0),
     activeTools: Number(row?.activeTools ?? 0),
     pendingVerificationTools: Number(row?.pendingVerificationTools ?? 0),
+    verifiedLogos: Number(row?.verifiedLogos ?? 0),
+    missingLogos: Number(row?.missingLogos ?? 0),
+    brokenLogos: Number(row?.brokenLogos ?? 0),
+    unverifiedLogos: Number(row?.unverifiedLogos ?? 0),
     duplicateCount: Math.max(0, Number(row?.duplicateCount ?? 0)),
     totalCategories: Number(row?.totalCategories ?? 0),
     totalUsers: Number(row?.totalUsers ?? 0),
@@ -161,6 +194,11 @@ export async function adminUpsertTool(
     description: string;
     website_url: string;
     logo_url?: string | null;
+    logo_source_url?: string | null;
+    logo_status?: LogoStatus;
+    logo_format?: string | null;
+    logo_alt_text?: string | null;
+    logo_notes?: string | null;
     category_id: string;
     secondary_categories?: string[];
     pricing_model: PricingModel;
@@ -197,6 +235,10 @@ export async function adminUpsertTool(
   const hasFreeTrial = payload.pricing_model === "Free Trial";
   const verifStatus: VerificationStatus =
     payload.verification_status ?? (payload.is_verified ? "verified" : "pending");
+  const cleanLogoUrl = payload.logo_url?.trim() ? payload.logo_url.trim() : null;
+  const computedLogoStatus: LogoStatus =
+    payload.logo_status ?? (cleanLogoUrl ? "unverified" : "missing");
+  const logoVerifiedAt = computedLogoStatus === "verified" ? now : null;
 
   if (isSupabaseConfigured()) {
     const supabase = await getAdminSupabase();
@@ -206,7 +248,14 @@ export async function adminUpsertTool(
       description: payload.description.trim(),
       website_url: payload.website_url.trim(),
       normalized_url: normUrl,
-      logo_url: payload.logo_url ?? null,
+      logo_url: cleanLogoUrl,
+      logo_source_url: payload.logo_source_url?.trim() || null,
+      logo_status: computedLogoStatus,
+      logo_format: payload.logo_format?.trim() || null,
+      logo_last_verified_at: logoVerifiedAt,
+      logo_alt_text:
+        payload.logo_alt_text?.trim() || `${payload.name.trim()} official logo`,
+      logo_notes: payload.logo_notes?.trim() || null,
       category_id: payload.category_id,
       secondary_categories: payload.secondary_categories ?? [],
       pricing_model: payload.pricing_model,
@@ -291,6 +340,12 @@ export async function adminUpsertTool(
     await executeSql(
       `UPDATE tools SET
         name = ?, short_description = ?, description = ?, website_url = ?, logo_url = ?,
+        logo_source_url = COALESCE(?, logo_source_url),
+        logo_status = ?,
+        logo_format = COALESCE(?, logo_format),
+        logo_last_verified_at = COALESCE(?, logo_last_verified_at),
+        logo_alt_text = COALESCE(?, logo_alt_text),
+        logo_notes = COALESCE(?, logo_notes),
         category_id = ?, secondary_categories = ?, pricing_model = ?, pricing_details = ?,
         starting_price = ?, company_name = ?, launch_date = ?, features = ?, use_cases = ?,
         pros = ?, limitations = ?, platforms = ?, tags = ?, keywords = ?, screenshots = ?,
@@ -304,7 +359,13 @@ export async function adminUpsertTool(
         payload.short_description.trim(),
         payload.description.trim(),
         payload.website_url.trim(),
-        payload.logo_url ?? null,
+        cleanLogoUrl,
+        payload.logo_source_url?.trim() || null,
+        computedLogoStatus,
+        payload.logo_format?.trim() || null,
+        logoVerifiedAt,
+        payload.logo_alt_text?.trim() || null,
+        payload.logo_notes?.trim() || null,
         payload.category_id,
         JSON.stringify(payload.secondary_categories ?? []),
         payload.pricing_model,
@@ -358,19 +419,26 @@ export async function adminUpsertTool(
   const id = crypto.randomUUID();
   await executeSql(
     `INSERT INTO tools (
-      id, name, slug, logo_url, description, short_description, website_url,
+      id, name, slug, logo_url, logo_source_url, logo_status, logo_format,
+      logo_last_verified_at, logo_alt_text, logo_notes, description, short_description, website_url,
       category_id, secondary_categories, pricing_model, pricing_details,
       starting_price, company_name, launch_date, features, use_cases, pros,
       limitations, platforms, tags, keywords, screenshots, is_featured, is_sponsored,
       is_editors_choice, is_trending, is_verified, is_free, has_free_trial,
       is_active, has_api, is_open_source, verification_status, normalized_url,
       source_url, status, last_verified_at, published_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       payload.name.trim(),
       finalSlug,
-      payload.logo_url ?? null,
+      cleanLogoUrl,
+      payload.logo_source_url?.trim() || null,
+      computedLogoStatus,
+      payload.logo_format?.trim() || null,
+      logoVerifiedAt,
+      payload.logo_alt_text?.trim() || `${payload.name.trim()} official logo`,
+      payload.logo_notes?.trim() || null,
       payload.description.trim(),
       payload.short_description.trim(),
       payload.website_url.trim(),
@@ -432,6 +500,149 @@ export async function adminDeleteTool(adminId: string, toolId: string): Promise<
     targetType: "tool",
     targetId: toolId,
   });
+}
+
+export async function adminUpdateToolLogo(
+  adminId: string,
+  payload: {
+    toolId: string;
+    logo_url?: string | null;
+    logo_source_url?: string | null;
+    logo_status: LogoStatus;
+    logo_format?: string | null;
+    logo_alt_text?: string | null;
+    logo_notes?: string | null;
+  }
+): Promise<void> {
+  const now = new Date().toISOString();
+  const cleanUrl =
+    payload.logo_status === "missing"
+      ? null
+      : payload.logo_url?.trim() || null;
+  if (payload.logo_status === "verified" && !cleanUrl) {
+    throw new Error("A valid official logo_url is required to mark logo as verified.");
+  }
+  const verifiedAt = payload.logo_status === "verified" ? now : null;
+  const sourceUrl = payload.logo_source_url?.trim() || null;
+
+  if (isSupabaseConfigured()) {
+    const supabase = await getAdminSupabase();
+    await supabase
+      .from("tools")
+      .update({
+        logo_url: cleanUrl,
+        logo_source_url: sourceUrl,
+        logo_status: payload.logo_status,
+        logo_format: payload.logo_format?.trim() || null,
+        logo_last_verified_at: verifiedAt,
+        logo_alt_text: payload.logo_alt_text?.trim() || null,
+        logo_notes: payload.logo_notes?.trim() || null,
+        updated_at: now,
+      })
+      .eq("id", payload.toolId);
+  } else {
+    await executeSql(
+      `UPDATE tools SET
+        logo_url = ?,
+        logo_source_url = COALESCE(?, logo_source_url),
+        logo_status = ?,
+        logo_format = COALESCE(?, logo_format),
+        logo_last_verified_at = ?,
+        logo_alt_text = COALESCE(?, logo_alt_text),
+        logo_notes = COALESCE(?, logo_notes),
+        updated_at = ?
+       WHERE id = ?`,
+      [
+        cleanUrl,
+        sourceUrl,
+        payload.logo_status,
+        payload.logo_format?.trim() || null,
+        verifiedAt,
+        payload.logo_alt_text?.trim() || null,
+        payload.logo_notes?.trim() || null,
+        now,
+        payload.toolId,
+      ]
+    );
+  }
+
+  await recordAuditLog({
+    adminId,
+    action: `logo_${payload.logo_status}`,
+    targetType: "tool_logo",
+    targetId: payload.toolId,
+    details: {
+      logo_url: cleanUrl,
+      logo_source_url: sourceUrl,
+      logo_status: payload.logo_status,
+    },
+  });
+}
+
+export async function adminBulkUpdateLogos(
+  adminId: string,
+  toolIds: string[],
+  action: "verify" | "mark_missing" | "mark_broken" | "mark_unverified"
+): Promise<number> {
+  if (toolIds.length === 0) return 0;
+  const now = new Date().toISOString();
+
+  if (isSupabaseConfigured()) {
+    const supabase = await getAdminSupabase();
+    if (action === "verify") {
+      await supabase
+        .from("tools")
+        .update({ logo_status: "verified", logo_last_verified_at: now, updated_at: now })
+        .in("id", toolIds)
+        .not("logo_url", "is", null);
+    } else if (action === "mark_missing") {
+      await supabase
+        .from("tools")
+        .update({ logo_url: null, logo_status: "missing", logo_last_verified_at: null, updated_at: now })
+        .in("id", toolIds);
+    } else if (action === "mark_broken") {
+      await supabase
+        .from("tools")
+        .update({ logo_status: "broken", updated_at: now })
+        .in("id", toolIds);
+    } else {
+      await supabase
+        .from("tools")
+        .update({ logo_status: "unverified", logo_last_verified_at: null, updated_at: now })
+        .in("id", toolIds);
+    }
+  } else {
+    const placeholders = toolIds.map(() => "?").join(", ");
+    if (action === "verify") {
+      await executeSql(
+        `UPDATE tools SET logo_status = 'verified', logo_last_verified_at = ?, updated_at = ? WHERE id IN (${placeholders}) AND logo_url IS NOT NULL AND trim(logo_url) != ''`,
+        [now, now, ...toolIds]
+      );
+    } else if (action === "mark_missing") {
+      await executeSql(
+        `UPDATE tools SET logo_url = NULL, logo_status = 'missing', logo_last_verified_at = NULL, updated_at = ? WHERE id IN (${placeholders})`,
+        [now, ...toolIds]
+      );
+    } else if (action === "mark_broken") {
+      await executeSql(
+        `UPDATE tools SET logo_status = 'broken', updated_at = ? WHERE id IN (${placeholders})`,
+        [now, ...toolIds]
+      );
+    } else {
+      await executeSql(
+        `UPDATE tools SET logo_status = 'unverified', logo_last_verified_at = NULL, updated_at = ? WHERE id IN (${placeholders})`,
+        [now, ...toolIds]
+      );
+    }
+  }
+
+  await recordAuditLog({
+    adminId,
+    action: `bulk_logo_${action}`,
+    targetType: "tool_logos",
+    targetId: `${toolIds.length}_items`,
+  });
+  return toolIds.length;
 }
 
 export async function adminUpsertCategory(

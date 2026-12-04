@@ -10,6 +10,7 @@ import {
   Flag,
   FolderOpen,
   Globe,
+  Image as ImageIcon,
   Megaphone,
   Plus,
   Settings,
@@ -22,6 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
+import { AdminLogosPanel } from "@/components/admin/admin-logos-panel";
+import { ToolLogo } from "@/components/tools/tool-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -43,6 +46,7 @@ import type {
 type AdminTab =
   | "overview"
   | "tools"
+  | "logos"
   | "import"
   | "submissions"
   | "categories"
@@ -75,6 +79,10 @@ export function AdminDashboardClient({
     totalTools: number;
     activeTools?: number;
     pendingVerificationTools?: number;
+    verifiedLogos?: number;
+    missingLogos?: number;
+    brokenLogos?: number;
+    unverifiedLogos?: number;
     duplicateCount?: number;
     totalCategories: number;
     totalUsers: number;
@@ -589,7 +597,8 @@ export function AdminDashboardClient({
 
   const TABS: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     { id: "overview", label: "Overview", icon: <Shield className="h-4 w-4" /> },
-    { id: "tools", label: `Tools (${tools.length})`, icon: <Wrench className="h-4 w-4" /> },
+    { id: "tools", label: `Tools (${toolsTotal})`, icon: <Wrench className="h-4 w-4" /> },
+    { id: "logos", label: "Brand Logos", icon: <ImageIcon className="h-4 w-4" /> },
     { id: "import", label: "Import & Verify", icon: <Upload className="h-4 w-4" /> },
     {
       id: "submissions",
@@ -665,6 +674,8 @@ export function AdminDashboardClient({
             {[
               ["Total Tools", overview.totalTools],
               ["Active Tools", overview.activeTools ?? overview.totalTools],
+              ["Verified Logos", overview.verifiedLogos ?? 0],
+              ["Missing Logos", overview.missingLogos ?? 0],
               ["Pending Verification", overview.pendingVerificationTools ?? 0],
               ["Duplicate URLs", overview.duplicateCount ?? 0],
               ["Total Categories", overview.totalCategories],
@@ -892,9 +903,16 @@ export function AdminDashboardClient({
                     <td className="p-3 font-medium">
                       <Link
                         href={`/tools/${tool.slug}`}
-                        className="hover:text-[#7657FF]"
+                        className="inline-flex items-center gap-2.5 hover:text-[#7657FF]"
                       >
-                        {tool.name}
+                        <ToolLogo
+                          name={tool.name}
+                          logoUrl={tool.logo_url}
+                          logoStatus={tool.logo_status}
+                          altText={tool.logo_alt_text}
+                          size="sm"
+                        />
+                        <span>{tool.name}</span>
                       </Link>
                     </td>
                     <td className="p-3 text-[var(--muted)]">
@@ -1054,6 +1072,9 @@ export function AdminDashboardClient({
           </div>
         </div>
       )}
+
+      {/* Brand Logos Management */}
+      {tab === "logos" && <AdminLogosPanel />}
 
       {/* Import & Data Quality */}
       {tab === "import" && (

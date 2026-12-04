@@ -11,7 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
-import { ToolAvatar } from "@/components/tools/tool-avatar";
+import { ToolLogo } from "@/components/tools/tool-logo";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { Tool } from "@/types/database";
@@ -69,7 +69,13 @@ export function ToolCard({
         <div className="flex items-start justify-between gap-2.5 w-full">
           <div className="flex items-start gap-3 min-w-0">
             <Link href={`/tools/${tool.slug}`} className="shrink-0">
-              <ToolAvatar name={tool.name} logoUrl={tool.logo_url} size="md" />
+              <ToolLogo
+                name={tool.name}
+                logoUrl={tool.logo_url}
+                logoStatus={tool.logo_status}
+                altText={tool.logo_alt_text}
+                size="md"
+              />
             </Link>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">

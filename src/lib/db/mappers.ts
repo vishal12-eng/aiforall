@@ -31,6 +31,18 @@ export function mapToolRow(row: Record<string, unknown>): Tool {
     name: String(row.name),
     slug: String(row.slug),
     logo_url: row.logo_url ? String(row.logo_url) : null,
+    logo_source_url: row.logo_source_url ? String(row.logo_source_url) : null,
+    logo_status: (row.logo_status
+      ? String(row.logo_status)
+      : row.logo_url
+        ? "unverified"
+        : "missing") as Tool["logo_status"],
+    logo_format: row.logo_format ? String(row.logo_format) : null,
+    logo_last_verified_at: row.logo_last_verified_at
+      ? String(row.logo_last_verified_at)
+      : null,
+    logo_alt_text: row.logo_alt_text ? String(row.logo_alt_text) : null,
+    logo_notes: row.logo_notes ? String(row.logo_notes) : null,
     description: String(row.description ?? ""),
     short_description: String(row.short_description ?? ""),
     website_url: String(row.website_url),

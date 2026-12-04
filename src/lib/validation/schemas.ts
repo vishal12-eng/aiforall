@@ -98,13 +98,31 @@ export const contactSchema = z.object({
   message: cleanString(10, 2000),
 });
 
+const logoUrlValidator = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (v) =>
+      v === "" ||
+      v.startsWith("https://") ||
+      v.startsWith("http://") ||
+      v.startsWith("/logos/"),
+    "Logo URL must be a valid http(s) URL or /logos/ asset path"
+  );
+
 export const adminToolSchema = z.object({
   id: z.string().optional(),
   name: cleanString(2, 100),
   short_description: cleanString(10, 240),
   description: cleanString(20, 4000),
   website_url: z.string().trim().url().max(300),
-  logo_url: z.string().trim().url().max(500).nullable().optional().or(z.literal("")),
+  logo_url: logoUrlValidator.nullable().optional(),
+  logo_source_url: z.string().trim().url().max(500).nullable().optional().or(z.literal("")),
+  logo_status: z.enum(["verified", "unverified", "missing", "broken"]).optional(),
+  logo_format: z.string().max(20).nullable().optional(),
+  logo_alt_text: z.string().max(200).nullable().optional(),
+  logo_notes: z.string().max(500).nullable().optional(),
   category_id: z.string().min(1),
   secondary_categories: z.array(z.string().max(80)).optional(),
   pricing_model: z.enum([
@@ -138,6 +156,16 @@ export const adminToolSchema = z.object({
   is_open_source: z.boolean().optional(),
   source_url: z.string().max(500).nullable().optional(),
   status: z.enum(["draft", "pending", "published", "archived"]).optional(),
+});
+
+export const adminLogoUpdateSchema = z.object({
+  toolId: z.string().min(1),
+  logo_url: logoUrlValidator.nullable().optional(),
+  logo_source_url: z.string().trim().url().max(500).nullable().optional().or(z.literal("")),
+  logo_status: z.enum(["verified", "unverified", "missing", "broken"]),
+  logo_format: z.string().max(20).nullable().optional(),
+  logo_alt_text: z.string().max(200).nullable().optional(),
+  logo_notes: z.string().max(500).nullable().optional(),
 });
 
 export const adminCategorySchema = z.object({

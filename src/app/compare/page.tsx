@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ExternalLink, GitCompare, Trash2 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
-import { ToolAvatar } from "@/components/tools/tool-avatar";
+import { ToolLogo } from "@/components/tools/tool-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Tool } from "@/types/database";
@@ -91,7 +91,12 @@ export default function ComparePage() {
                         href={`/tools/${tool.slug}`}
                         className="flex items-center gap-3 group"
                       >
-                        <ToolAvatar name={tool.name} logoUrl={tool.logo_url} />
+                        <ToolLogo
+                          name={tool.name}
+                          logoUrl={tool.logo_url}
+                          logoStatus={tool.logo_status}
+                          altText={tool.logo_alt_text}
+                        />
                         <div>
                           <div className="font-semibold text-[var(--text)] group-hover:text-[#7657FF]">
                             {tool.name}

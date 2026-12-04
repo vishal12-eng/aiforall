@@ -133,6 +133,12 @@ function createSchema(db: Database) {
       name TEXT NOT NULL,
       slug TEXT UNIQUE NOT NULL,
       logo_url TEXT,
+      logo_source_url TEXT,
+      logo_status TEXT NOT NULL DEFAULT 'missing',
+      logo_format TEXT,
+      logo_last_verified_at TEXT,
+      logo_alt_text TEXT,
+      logo_notes TEXT,
       description TEXT NOT NULL,
       short_description TEXT NOT NULL,
       website_url TEXT NOT NULL,
@@ -368,6 +374,12 @@ function createSchema(db: Database) {
     ["verification_status", "TEXT NOT NULL DEFAULT 'pending'"],
     ["normalized_url", "TEXT"],
     ["source_url", "TEXT"],
+    ["logo_source_url", "TEXT"],
+    ["logo_status", "TEXT NOT NULL DEFAULT 'missing'"],
+    ["logo_format", "TEXT"],
+    ["logo_last_verified_at", "TEXT"],
+    ["logo_alt_text", "TEXT"],
+    ["logo_notes", "TEXT"],
   ];
   for (const [col, def] of newColumns) {
     if (!existingCols.has(col)) {
@@ -376,6 +388,7 @@ function createSchema(db: Database) {
   }
   db.run("CREATE UNIQUE INDEX IF NOT EXISTS idx_tools_norm_url ON tools(normalized_url) WHERE normalized_url IS NOT NULL");
   db.run("CREATE INDEX IF NOT EXISTS idx_tools_verif ON tools(verification_status, is_active, status)");
+  db.run("CREATE INDEX IF NOT EXISTS idx_tools_logo_status ON tools(logo_status)");
 }
 
 function seedDatabase(db: Database) {

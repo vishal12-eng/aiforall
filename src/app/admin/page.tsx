@@ -25,11 +25,17 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export async function renderAdminPage(
-  initialTab: "overview" | "tools" = "overview"
+  initialTab: "overview" | "tools" | "logos" = "overview"
 ) {
   const user = await getCurrentUser();
   if (!user) {
-    redirect(`/login?next=${initialTab === "tools" ? "/admin/tools" : "/admin"}`);
+    const nextPath =
+      initialTab === "tools"
+        ? "/admin/tools"
+        : initialTab === "logos"
+          ? "/admin/logos"
+          : "/admin";
+    redirect(`/login?next=${nextPath}`);
   }
   if (user.role !== "admin") {
     redirect("/");

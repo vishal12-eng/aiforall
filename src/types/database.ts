@@ -7,6 +7,7 @@ export type PricingModel =
   | "Unknown";
 
 export type VerificationStatus = "verified" | "pending" | "rejected";
+export type LogoStatus = "verified" | "unverified" | "missing" | "broken";
 
 export type PlatformType =
   | "Web"
@@ -69,6 +70,12 @@ export interface Tool {
   name: string;
   slug: string;
   logo_url: string | null;
+  logo_source_url: string | null;
+  logo_status: LogoStatus;
+  logo_format: string | null;
+  logo_last_verified_at: string | null;
+  logo_alt_text: string | null;
+  logo_notes: string | null;
   description: string;
   short_description: string;
   website_url: string;

@@ -342,4 +342,71 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
     );
     expect(tabletOverflow).toBe(false);
   });
+
+  test("8. Official brand logos, missing/broken fallbacks, search/category logos & Admin Logo Management", async ({
+    page,
+    request,
+  }) => {
+    const unauthLogos = await request.get("/api/admin/logos");
+    expect(unauthLogos.status()).toBe(401);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Mandatory flagship official logos on detail pages
+    for (const [slug, name] of [
+      ["chatgpt", "ChatGPT"],
+      ["google-gemini", "Google Gemini"],
+      ["claude", "Claude"],
+      ["perplexity", "Perplexity"],
+      ["midjourney", "Midjourney"],
+    ] as const) {
+      await page.goto(`/tools/${slug}`, { waitUntil: "networkidle" });
+      const logoContainer = page.locator('[data-logo-status="verified"]').first();
+      await expect(logoContainer).toBeVisible();
+      const img = logoContainer.locator("img");
+      await expect(img).toBeVisible();
+      await expect(img).toHaveAttribute("alt", new RegExp(name, "i"));
+      const naturalWidth = await img.evaluate(
+        (el: HTMLImageElement) => el.complete && el.naturalWidth > 0
+      );
+      expect(naturalWidth).toBe(true);
+    }
+
+    // Broken image URL fallback check on an uncached tool detail page
+    await page.route("**/favicon-light.svg*", (route) => route.abort("failed"));
+    await page.goto("/tools/cursor", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-logo-status="broken"]').first()).toBeVisible();
+    await page.unroute("**/favicon-light.svg*");
+
+    // Search results logo check
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator('input[type="search"]').first().fill("ChatGPT");
+    await expect(
+      page.locator('[data-logo-status="verified"] img[alt*="ChatGPT"]').first()
+    ).toBeVisible();
+
+    // Category page verified logos check
+    await page.goto("/categories/ai-chatbots", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-logo-status="verified"] img').first()).toBeVisible();
+
+    // Missing-logo neutral fallback check on /tools
+    await page.goto("/tools", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-logo-status="missing"]').first()).toBeVisible();
+
+    // Admin Logo Management (/admin/logos)
+    await page.goto("/login");
+    await page.getByLabel("Login email").fill("admin@aiforall.local");
+    await page.getByPlaceholder("••••••••").fill("AiForAllAdmin!2026");
+    await page.getByRole("button", { name: "Sign In" }).click();
+    await expect(page).toHaveURL(/\/profile/);
+
+    await page.goto("/admin/logos", { waitUntil: "networkidle" });
+    await expect(page.getByText("Verified Logos").first()).toBeVisible();
+    await expect(page.getByText("Missing Logos").first()).toBeVisible();
+    await page.getByLabel("Filter by logo status").selectOption("verified");
+    await page.getByPlaceholder(/Search tool name/i).fill("ChatGPT");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page.getByText("ChatGPT").first()).toBeVisible();
+    await expect(page.getByText("SVG").first()).toBeVisible();
+  });
 });

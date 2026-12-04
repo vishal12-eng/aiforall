@@ -12,7 +12,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
-import { ToolAvatar } from "@/components/tools/tool-avatar";
+import { ToolLogo } from "@/components/tools/tool-logo";
 import type { Category, TaskItem, Tool } from "@/types/database";
 
 const POPULAR_SEARCHES = [
@@ -216,9 +216,11 @@ export function SmartSearch({
                         onClick={() => setOpen(false)}
                         className="flex items-center gap-3 rounded-xl p-2 hover:bg-[var(--surface-secondary)] transition-colors"
                       >
-                        <ToolAvatar
+                        <ToolLogo
                           name={tool.name}
                           logoUrl={tool.logo_url}
+                          logoStatus={tool.logo_status}
+                          altText={tool.logo_alt_text}
                           size="sm"
                         />
                         <div className="min-w-0">

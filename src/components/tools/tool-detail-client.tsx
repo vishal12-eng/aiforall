@@ -18,7 +18,7 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
-import { ToolAvatar } from "@/components/tools/tool-avatar";
+import { ToolLogo } from "@/components/tools/tool-logo";
 import { ToolCard } from "@/components/tools/tool-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -234,7 +234,14 @@ export function ToolDetailClient({
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex items-start gap-4 sm:gap-5">
-            <ToolAvatar name={tool.name} logoUrl={tool.logo_url} size="lg" />
+            <ToolLogo
+              name={tool.name}
+              logoUrl={tool.logo_url}
+              logoStatus={tool.logo_status}
+              altText={tool.logo_alt_text}
+              size="lg"
+              priority
+            />
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">
@@ -244,6 +251,24 @@ export function ToolDetailClient({
                   <Badge variant="accent">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Verified
+                  </Badge>
+                )}
+                {user?.role === "admin" && (
+                  <Badge
+                    variant={
+                      tool.logo_status === "verified"
+                        ? "success"
+                        : tool.logo_status === "broken"
+                          ? "danger"
+                          : "muted"
+                    }
+                    title={
+                      tool.logo_source_url
+                        ? `Source: ${tool.logo_source_url}`
+                        : "Admin logo verification status"
+                    }
+                  >
+                    Logo: {tool.logo_status}
                   </Badge>
                 )}
                 {tool.is_sponsored && (

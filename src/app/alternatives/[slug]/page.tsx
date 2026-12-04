@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ToolAvatar } from "@/components/tools/tool-avatar";
+import { ToolLogo } from "@/components/tools/tool-logo";
 import { ToolCard } from "@/components/tools/tool-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,13 @@ export default async function AlternativesPage({
 
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <ToolAvatar name={tool.name} logoUrl={tool.logo_url} size="md" />
+          <ToolLogo
+            name={tool.name}
+            logoUrl={tool.logo_url}
+            logoStatus={tool.logo_status}
+            altText={tool.logo_alt_text}
+            size="md"
+          />
           <div>
             <Badge variant="accent">Alternatives</Badge>
             <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text)] mt-1">
