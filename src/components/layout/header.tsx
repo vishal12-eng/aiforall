@@ -67,20 +67,26 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
     toggleFreeMode();
     toast(
       next
-        ? "Free Mode enabled — prioritizing Free & Open Source AI"
+        ? "Free Mode enabled — showing Free & Open Source AI tools"
         : "Free Mode disabled",
       "info"
     );
-    if (next && (pathname === "/discover" || pathname === "/tools")) {
-      router.push(`${pathname}?free=true`);
+    if (next) {
+      if (pathname === "/discover" || pathname === "/tools") {
+        router.push(`${pathname}?free=true`);
+      } else if (pathname === "/") {
+        router.push("/free-tools");
+      }
+    } else if (pathname === "/discover" || pathname === "/tools") {
+      router.push(pathname);
     }
   };
 
   return (
     <>
       <header className="sticky top-0 z-30 h-16 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-        <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-4 lg:px-6">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex h-full items-center justify-between gap-3 lg:gap-4 px-3 sm:px-4 lg:px-6">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={onOpenMobileMenu}
@@ -94,16 +100,19 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-1"
+            className="hidden xl:flex items-center gap-0.5 min-w-0"
           >
             {DESKTOP_NAV.map((item) => {
               const active = pathname.startsWith(item.href);
+              const wideOnly =
+                item.href === "/recently-added" || item.href === "/submit-tool";
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap",
+                    "px-2.5 py-1.5 rounded-lg text-xs 2xl:text-sm font-medium transition-colors whitespace-nowrap",
+                    wideOnly ? "hidden 2xl:inline-flex" : "inline-flex",
                     active
                       ? "bg-[var(--surface-secondary)] text-[var(--text)]"
                       : "text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface-secondary)]/60"

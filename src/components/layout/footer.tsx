@@ -153,12 +153,12 @@ export function Footer() {
             Possibilities.
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/sitemap.xml" className="hover:text-[var(--text)]">
+            <a href="/sitemap.xml" className="hover:text-[var(--text)]">
               Sitemap
-            </Link>
-            <Link href="/robots.txt" className="hover:text-[var(--text)]">
+            </a>
+            <a href="/robots.txt" className="hover:text-[var(--text)]">
               Robots
-            </Link>
+            </a>
           </div>
         </div>
       </div>

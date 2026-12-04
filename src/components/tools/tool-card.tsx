@@ -202,7 +202,7 @@ export function ToolCard({
 
         <Link
           href={`/tools/${tool.slug}`}
-          className="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[#7957FF]/60 hover:text-[#A78BFA] transition-colors flex-1 text-center"
+          className="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[#7957FF]/60 hover:text-[#A78BFA] transition-colors flex-1 text-center whitespace-nowrap"
         >
           Details
         </Link>
@@ -211,7 +211,7 @@ export function ToolCard({
           target="_blank"
           rel="noopener noreferrer"
           onClick={trackOutbound}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#7957FF]/15 border border-[#7957FF]/35 px-3 py-1.5 text-xs font-medium text-[#A78BFA] hover:bg-[#7957FF] hover:text-white transition-colors flex-1 text-center"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#7957FF]/15 border border-[#7957FF]/35 px-3 py-1.5 text-xs font-medium text-[#A78BFA] hover:bg-[#7957FF] hover:text-white transition-colors flex-1 text-center whitespace-nowrap"
         >
           <span>Visit Website</span>
           <ExternalLink className="h-3 w-3 shrink-0" />

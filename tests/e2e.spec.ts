@@ -169,9 +169,9 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
       "/categories/mcp-servers",
       "/categories/vector-databases",
     ]) {
-      const res = await page.goto(route);
+      const res = await page.goto(route, { waitUntil: "domcontentloaded" });
       expect(res?.status()).toBe(200);
-      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.locator("h1").first()).toBeVisible();
     }
 
     await page.goto("/categories");
@@ -311,13 +311,18 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
     await expect(page.getByText(toolName)).toBeVisible();
 
     // Clean up temporary E2E tools so DB retains only verified/imported directory records
-    const searchRes = await page.request.get(`/api/admin/tools?q=${ts}`);
-    const searchJson = await searchRes.json();
-    for (const item of searchJson.tools ?? []) {
-      await page.request.delete("/api/admin/tools", {
-        data: { id: item.id },
-      });
-    }
+    await page.evaluate(async (term) => {
+      const res = await fetch(`/api/admin/tools?q=${encodeURIComponent(term)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      for (const item of json.tools ?? []) {
+        await fetch("/api/admin/tools", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: item.id }),
+        });
+      }
+    }, String(ts));
   });
 
   test("7. Responsive mobile viewport (390px) & Tablet (768px) layout", async ({
@@ -389,9 +394,22 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
     await page.goto("/categories/ai-chatbots", { waitUntil: "networkidle" });
     await expect(page.locator('[data-logo-status="verified"] img').first()).toBeVisible();
 
-    // Missing-logo neutral fallback check on /tools
+    // Verify 100% logo coverage on /tools Page 1 (24/24 verified, 0 missing)
     await page.goto("/tools", { waitUntil: "networkidle" });
-    await expect(page.locator('[data-logo-status="missing"]').first()).toBeVisible();
+    await expect(page.locator('[data-logo-status="missing"]')).toHaveCount(0);
+    await expect(page.locator('[data-logo-status="verified"] img')).toHaveCount(24);
+
+    // Verify 1280x800 header has no overlap between AiFORALL logo and nav
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/discover", { waitUntil: "networkidle" });
+    const headerOverlap = await page.evaluate(() => {
+      const brand = document.querySelector('header a[aria-label="AiFORALL Home"]')?.getBoundingClientRect();
+      const nav = document.querySelector('header nav[aria-label="Primary navigation"]')?.getBoundingClientRect();
+      if (!brand || !nav || nav.width === 0) return false;
+      return brand.right > nav.left - 4;
+    });
+    expect(headerOverlap).toBe(false);
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // Admin Logo Management (/admin/logos)
     await page.goto("/login");

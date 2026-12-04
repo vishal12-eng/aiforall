@@ -350,7 +350,7 @@ export function DiscoverExplorer({
       {/* Alphabetical A-Z Jump Bar */}
       <div
         aria-label="Alphabetical index"
-        className="flex items-center gap-1 overflow-x-auto pb-1"
+        className="flex items-center gap-1 overflow-x-auto sm:flex-wrap pb-1"
       >
         {LETTERS.map((l) => (
           <button

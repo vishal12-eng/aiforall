@@ -93,6 +93,7 @@ export function ToolLogo({
           height={dims.px}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
+          referrerPolicy="no-referrer"
           onError={() => setFailedUrl(logoUrl ?? null)}
           className={cn("object-contain object-center", dims.image)}
         />
