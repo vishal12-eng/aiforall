@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/hero-agency.css";
+@import "../styles/editorial-theme.css";
 
 @theme inline {
   --color-bg: var(--bg);
@@ -17,38 +18,46 @@
 
 @layer base {
   :root,
-  html.dark {
-    --bg: #080b12;
-    --surface: #111827;
-    --surface-secondary: #182338;
-    --primary: #7957ff;
-    --primary-hover: #6741f7;
-    --secondary: #20d5f2;
-    --accent: #20d5f2;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: #273449;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --success: #10b981;
-    color-scheme: dark;
-  }
-
   html.light {
-    --bg: #f8fafc;
+    --bg: #ffffff;
     --surface: #ffffff;
-    --surface-secondary: #f1f5f9;
-    --primary: #7957ff;
-    --primary-hover: #6741f7;
-    --secondary: #0891b2;
-    --accent: #0891b2;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #cbd5e1;
+    --surface-secondary: #f8f8f8;
+    --primary: #0a0a0a;
+    --primary-hover: #262626;
+    --secondary: #17c964;
+    --accent: #0a0a0a;
+    --text: #0a0a0a;
+    --muted: #6b6b6b;
+    --button-bg: #0a0a0a;
+    --button-text: #ffffff;
+    --border-soft: rgba(0, 0, 0, 0.08);
+    --border: rgba(0, 0, 0, 0.08);
+    --green: #17c964;
     --danger: #dc2626;
     --warning: #d97706;
-    --success: #059669;
+    --success: #17c964;
     color-scheme: light;
+  }
+
+  html.dark {
+    --bg: #0a0a0a;
+    --surface: #121212;
+    --surface-secondary: #1a1a1a;
+    --primary: #ffffff;
+    --primary-hover: #e5e5e5;
+    --secondary: #17c964;
+    --accent: #ffffff;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --button-bg: #ffffff;
+    --button-text: #0a0a0a;
+    --border-soft: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.12);
+    --green: #17c964;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #17c964;
+    color-scheme: dark;
   }
 
   * {

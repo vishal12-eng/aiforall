@@ -53,7 +53,7 @@ export function ToolCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
       className={cn(
-        "group relative flex h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7957FF]/60 hover:bg-[var(--surface-secondary)]/55 hover:shadow-[0_14px_32px_-12px_rgba(121,87,255,0.25)]",
+        "group relative flex h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--text)]/45 hover:bg-[var(--surface-secondary)]/65 hover:shadow-[0_14px_32px_-14px_rgba(0,0,0,0.12)]",
         view === "list"
           ? "flex-col sm:flex-row sm:items-center justify-between gap-4 p-4"
           : "flex-col justify-between p-5"
@@ -81,13 +81,13 @@ export function ToolCard({
               <div className="flex items-center gap-1.5 flex-wrap">
                 <Link
                   href={`/tools/${tool.slug}`}
-                  className="font-semibold text-[var(--text)] hover:text-[#7957FF] transition-colors truncate text-base leading-snug"
+                  className="font-semibold text-[var(--text)] hover:text-[var(--muted)] transition-colors truncate text-base leading-snug"
                 >
                   {tool.name}
                 </Link>
                 {tool.is_verified && (
                   <span title="Verified on AiFORALL" className="shrink-0">
-                    <CheckCircle2 className="h-4 w-4 text-[#20D5F2]" />
+                    <CheckCircle2 className="h-4 w-4 text-[#17c964]" />
                   </span>
                 )}
               </div>
@@ -115,7 +115,7 @@ export function ToolCard({
               className={cn(
                 "rounded-lg p-1.5 border transition-colors cursor-pointer",
                 isCompared
-                  ? "border-[#20D5F2] bg-[#20D5F2]/15 text-[#20D5F2]"
+                  ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
                   : "border-[var(--border)]/60 bg-[var(--bg)]/40 text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--border)]"
               )}
             >
@@ -129,7 +129,7 @@ export function ToolCard({
               className={cn(
                 "rounded-lg p-1.5 border transition-colors cursor-pointer",
                 isSaved
-                  ? "border-[#7957FF] bg-[#7957FF]/15 text-[#7957FF]"
+                  ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
                   : "border-[var(--border)]/60 bg-[var(--bg)]/40 text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--border)]"
               )}
             >
@@ -202,7 +202,7 @@ export function ToolCard({
 
         <Link
           href={`/tools/${tool.slug}`}
-          className="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[#7957FF]/60 hover:text-[#A78BFA] transition-colors flex-1 text-center whitespace-nowrap"
+          className="inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--text)]/45 hover:bg-[var(--surface-secondary)] transition-colors flex-1 text-center whitespace-nowrap"
         >
           Details
         </Link>
@@ -211,7 +211,7 @@ export function ToolCard({
           target="_blank"
           rel="noopener noreferrer"
           onClick={trackOutbound}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#7957FF]/15 border border-[#7957FF]/35 px-3 py-1.5 text-xs font-medium text-[#A78BFA] hover:bg-[#7957FF] hover:text-white transition-colors flex-1 text-center whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--button-bg)] border border-transparent px-3 py-1.5 text-xs font-medium text-[var(--button-text)] hover:opacity-85 transition-all flex-1 text-center whitespace-nowrap"
         >
           <span>Visit Website</span>
           <ExternalLink className="h-3 w-3 shrink-0" />

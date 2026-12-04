@@ -69,9 +69,9 @@ export function Sidebar({
             onClick={isMobile ? onCloseMobile : undefined}
             title={collapsed && !isMobile ? item.label : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
               active
-                ? "bg-[#7657FF]/15 text-[#A491FF] border border-[#7657FF]/30"
+                ? "bg-[var(--text)] text-[var(--bg)] border border-transparent"
                 : "text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface-secondary)] border border-transparent"
             )}
           >
@@ -88,10 +88,10 @@ export function Sidebar({
           href="/admin"
           onClick={isMobile ? onCloseMobile : undefined}
           className={cn(
-            "mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium border transition-colors",
+            "mt-2 flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium border transition-colors",
             pathname.startsWith("/admin")
-              ? "bg-[#24C8B5]/15 text-[#24C8B5] border-[#24C8B5]/30"
-              : "text-[#24C8B5] border-[var(--border)] hover:bg-[var(--surface-secondary)]"
+              ? "bg-[var(--text)] text-[var(--bg)] border-transparent"
+              : "text-[var(--text)] border-[var(--border)] hover:bg-[var(--surface-secondary)]"
           )}
         >
           <Shield className="h-4 w-4 shrink-0" />

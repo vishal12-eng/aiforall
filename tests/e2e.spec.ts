@@ -81,7 +81,7 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
       };
     });
 
-    expect(styleAudit.bgColor).toBe("rgb(8, 11, 18)");
+    expect(styleAudit.bgColor).toBe("rgb(255, 255, 255)");
     expect(styleAudit.fontFamily.toLowerCase()).toContain("inter");
     expect(styleAudit.gridDisplay).toBe("grid");
     expect(styleAudit.gridTemplateColumns?.split(" ").length).toBe(3);
@@ -108,10 +108,10 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
       fullPage: false,
     });
 
-    await page.getByRole("button", { name: /Switch to light mode/i }).click();
-    await expect(page.locator("html")).toHaveClass(/light/);
     await page.getByRole("button", { name: /Switch to dark mode/i }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.getByRole("button", { name: /Switch to light mode/i }).click();
+    await expect(page.locator("html")).toHaveClass(/light/);
 
     const uniqueEmail = `reader-${Date.now()}@example.com`;
     await page

@@ -310,7 +310,7 @@ export function DiscoverExplorer({
             className={cn(
               "rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors",
               infiniteMode
-                ? "border-[#20D5F2] bg-[#20D5F2]/15 text-[#20D5F2]"
+                ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)]"
             )}
           >
@@ -324,7 +324,7 @@ export function DiscoverExplorer({
               className={cn(
                 "rounded-md p-1.5 cursor-pointer transition-colors",
                 view === "grid"
-                  ? "bg-[#7957FF] text-white"
+                  ? "bg-[var(--text)] text-[var(--bg)]"
                   : "text-[var(--muted)] hover:text-[var(--text)]"
               )}
             >
@@ -337,7 +337,7 @@ export function DiscoverExplorer({
               className={cn(
                 "rounded-md p-1.5 cursor-pointer transition-colors",
                 view === "list"
-                  ? "bg-[#7957FF] text-white"
+                  ? "bg-[var(--text)] text-[var(--bg)]"
                   : "text-[var(--muted)] hover:text-[var(--text)]"
               )}
             >
@@ -360,7 +360,7 @@ export function DiscoverExplorer({
             className={cn(
               "rounded-lg px-2.5 py-1 text-xs font-mono font-medium shrink-0 cursor-pointer transition-colors border",
               letter === l
-                ? "border-[#7957FF] bg-[#7957FF] text-white"
+                ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)]"
             )}
           >
@@ -436,9 +436,9 @@ export function DiscoverExplorer({
                       toggleItem(selectedPricing, setSelectedPricing, pricing)
                     }
                     className={cn(
-                      "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                      "rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
                       active
-                        ? "border-[#7957FF] bg-[#7957FF]/15 text-[#A78BFA]"
+                        ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--text)]"
                     )}
                   >
@@ -470,7 +470,7 @@ export function DiscoverExplorer({
                     className={cn(
                       "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                       active
-                        ? "border-[#20D5F2] bg-[#20D5F2]/15 text-[#20D5F2]"
+                        ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--text)]"
                     )}
                   >
@@ -504,7 +504,7 @@ export function DiscoverExplorer({
                         e.target.checked
                       )
                     }
-                    className="accent-[#7957FF] rounded"
+                    className="accent-[var(--text)] rounded"
                   />
                   <span>{String(label)}</span>
                 </label>
@@ -538,7 +538,7 @@ export function DiscoverExplorer({
                           onChange={() =>
                             toggleItem(selectedCats, setSelectedCats, cat.slug)
                           }
-                          className="accent-[#7957FF] rounded"
+                          className="accent-[var(--text)] rounded"
                         />
                         <span className="truncate text-[var(--text)]">
                           {cat.name}

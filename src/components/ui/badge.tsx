@@ -10,11 +10,11 @@ const badgeVariants = cva(
         default:
           "border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text)]",
         primary:
-          "border-[#7957FF]/35 bg-[#7957FF]/15 text-[#A78BFA]",
+          "border-[var(--border)] bg-[var(--text)] text-[var(--bg)]",
         accent:
-          "border-[#20D5F2]/35 bg-[#20D5F2]/15 text-[#20D5F2]",
+          "border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text)]",
         success:
-          "border-emerald-500/35 bg-emerald-500/15 text-emerald-400",
+          "border-[#17c964]/35 bg-[#17c964]/12 text-[#17c964]",
         warning:
           "border-amber-500/35 bg-amber-500/15 text-amber-400",
         danger:

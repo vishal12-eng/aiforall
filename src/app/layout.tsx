@@ -82,7 +82,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${geist.variable} ${geistMono.variable} ${sourceSerif.variable} ${cedarville.variable} antialiased`}
+      className={`light ${inter.variable} ${geist.variable} ${geistMono.variable} ${sourceSerif.variable} ${cedarville.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] font-sans">

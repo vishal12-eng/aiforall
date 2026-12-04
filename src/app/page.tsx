@@ -71,7 +71,7 @@ function SectionHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
       <div>
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#20D5F2] mb-1.5">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
           {icon}
           <span>{title}</span>
         </div>
@@ -82,7 +82,7 @@ function SectionHeader({
       </div>
       <Link
         href={href}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7957FF] hover:text-[#20D5F2] transition-colors shrink-0"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text)] hover:text-[var(--muted)] transition-colors shrink-0"
       >
         {linkLabel}
         <ArrowRight className="h-4 w-4" />
@@ -164,7 +164,7 @@ export default async function HomePage() {
             <Link
               key={cat.slug}
               href={`/categories/${cat.slug}`}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/70 px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[#7957FF] hover:text-[#A78BFA] transition-colors"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--text)] hover:bg-[var(--text)] hover:text-[var(--bg)] transition-colors"
             >
               {cat.label}
             </Link>
@@ -172,7 +172,7 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[var(--border)]/80 text-center">
-          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
+          <div className="rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border)] p-3.5">
             <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
               {stats.totalTools}
             </div>
@@ -180,7 +180,7 @@ export default async function HomePage() {
               Total AI Tools
             </div>
           </div>
-          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
+          <div className="rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border)] p-3.5">
             <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
               {stats.totalCategories}
             </div>
@@ -188,7 +188,7 @@ export default async function HomePage() {
               Total Categories
             </div>
           </div>
-          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
+          <div className="rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border)] p-3.5">
             <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
               {stats.totalTasks}
             </div>
@@ -196,8 +196,8 @@ export default async function HomePage() {
               Total Tasks
             </div>
           </div>
-          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
-            <div className="text-xl sm:text-2xl font-bold font-mono text-[#20D5F2]">
+          <div className="rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border)] p-3.5">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-[#17c964]">
               {stats.recentlyAddedTools}
             </div>
             <div className="text-xs text-[var(--muted)] mt-0.5">
@@ -324,14 +324,14 @@ export default async function HomePage() {
               <Link
                 key={cat.id}
                 href={`/categories/${cat.slug}`}
-                className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 hover:border-[#7957FF]/60 hover:bg-[var(--surface-secondary)]/50 transition-all"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 hover:border-[var(--text)]/45 hover:bg-[var(--surface-secondary)]/60 transition-all"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7957FF]/12 text-[#A78BFA] border border-[#7957FF]/25">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--text)] border border-[var(--border)]">
                     <CategoryIcon name={cat.icon} className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[var(--text)] truncate group-hover:text-[#7957FF] transition-colors">
+                    <div className="text-sm font-semibold text-[var(--text)] truncate group-hover:text-[var(--muted)] transition-colors">
                       {cat.name}
                     </div>
                     <div className="text-xs text-[var(--muted)] font-mono">
@@ -339,7 +339,7 @@ export default async function HomePage() {
                     </div>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-[var(--muted)] group-hover:text-[#7957FF] shrink-0 transition-colors" />
+                <ArrowRight className="h-4 w-4 text-[var(--muted)] group-hover:text-[var(--text)] shrink-0 transition-colors" />
               </Link>
             ))}
         </div>
@@ -359,17 +359,17 @@ export default async function HomePage() {
             <Link
               key={task.id}
               href={`/tasks/${task.slug}`}
-              className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[#20D5F2]/60 hover:bg-[var(--surface-secondary)]/50 transition-all flex flex-col justify-between"
+              className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--text)]/45 hover:bg-[var(--surface-secondary)]/60 transition-all flex flex-col justify-between"
             >
               <div>
-                <div className="text-sm font-semibold text-[var(--text)] group-hover:text-[#20D5F2] transition-colors leading-snug">
+                <div className="text-sm font-semibold text-[var(--text)] group-hover:text-[var(--muted)] transition-colors leading-snug">
                   {task.name}
                 </div>
                 <p className="text-xs text-[var(--muted)] mt-2 line-clamp-2 leading-relaxed">
                   {task.description}
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-[var(--border)]/60 text-xs font-mono text-[#20D5F2]">
+              <div className="mt-4 pt-3 border-t border-[var(--border)]/60 text-xs font-mono text-[var(--text)]">
                 {task.tool_count ?? 0} matched tools →
               </div>
             </Link>
@@ -402,11 +402,11 @@ export default async function HomePage() {
             <Link
               key={guide.id}
               href={`/community#${guide.slug}`}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[#7957FF]/60 transition-colors flex flex-col justify-between"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--text)]/45 transition-colors flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center gap-2 text-xs text-[var(--muted)] mb-2">
-                  <Badge variant="primary">{guide.category}</Badge>
+                  <Badge variant="default">{guide.category}</Badge>
                   <span>{guide.reading_time}</span>
                   <span>·</span>
                   <span>{formatDate(guide.published_at)}</span>
@@ -418,7 +418,7 @@ export default async function HomePage() {
                   {guide.excerpt}
                 </p>
               </div>
-              <div className="mt-4 text-xs font-medium text-[#7957FF]">
+              <div className="mt-4 text-xs font-medium text-[var(--text)]">
                 Read guide →
               </div>
             </Link>
@@ -427,7 +427,7 @@ export default async function HomePage() {
       </section>
 
       {/* Full Directory Banner */}
-      <section className="rounded-2xl border border-[#7957FF]/35 bg-[#7957FF]/10 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-[var(--text)]">
             Explore All {stats.totalTools} Verified AI Tools

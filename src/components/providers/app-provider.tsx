@@ -47,7 +47,7 @@ export function AppProvider({
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<Profile | null>(initialUser);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   const [freeMode, setFreeMode] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(
     () => new Set(initialFavoriteIds)
@@ -72,7 +72,7 @@ export function AppProvider({
   useEffect(() => {
     queueMicrotask(() => {
       const savedTheme = localStorage.getItem("aiforall_theme");
-      const next = savedTheme === "light" ? "light" : "dark";
+      const next = savedTheme === "dark" ? "dark" : "light";
       setTheme(next);
       document.documentElement.classList.remove("dark", "light");
       document.documentElement.classList.add(next);

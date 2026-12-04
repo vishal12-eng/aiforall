@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Site-Wide Alwayzz-Inspired Minimal Black & White Editorial Design System
+   Applied globally via pure Custom CSS across every page, card, form & nav.
+   ========================================================================== */
+
+body {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  background-color: var(--bg);
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+
+h1 {
+  letter-spacing: -0.055em;
+}
+
+/* Editorial surfaces & cards */
+article,
+.editorial-card {
+  background-color: var(--surface);
+  border-color: var(--border-soft);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+article:hover,
+.editorial-card:hover {
+  border-color: rgba(10, 10, 10, 0.22);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.1);
+}
+
+html.dark article:hover,
+html.dark .editorial-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+}
+
+/* Harmonize legacy neon purple/cyan tokens across all existing subpages into
+   clean black-and-white editorial contrast without altering any page logic */
+html.light [class*="bg-[#7957FF]"],
+html.light [class*="bg-[#7657FF]"] {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+}
+
+html.light [class*="hover:bg-[#6443F5]"]:hover,
+html.light [class*="hover:bg-[#6741F7]"]:hover {
+  background-color: #262626;
+}
+
+html.light [class*="bg-[#7957FF]/10"],
+html.light [class*="bg-[#7957FF]/12"],
+html.light [class*="bg-[#7957FF]/15"],
+html.light [class*="bg-[#7657FF]/10"],
+html.light [class*="bg-[#7657FF]/15"] {
+  background-color: var(--surface-secondary);
+}
+
+html.light [class*="bg-[#20D5F2]/15"],
+html.light [class*="bg-[#24C8B5]/15"] {
+  background-color: rgba(23, 201, 100, 0.1);
+}
+
+html.light [class*="text-[#7957FF]"],
+html.light [class*="text-[#7657FF]"],
+html.light [class*="text-[#A78BFA]"],
+html.light [class*="text-[#A491FF]"] {
+  color: var(--text);
+}
+
+html.light [class*="text-[#20D5F2]"],
+html.light [class*="text-[#24C8B5]"] {
+  color: var(--green);
+}
+
+html.light [class*="border-[#7957FF]"],
+html.light [class*="border-[#7657FF]"] {
+  border-color: rgba(10, 10, 10, 0.22);
+}
+
+html.light [class*="border-[#20D5F2]"],
+html.light [class*="border-[#24C8B5]"] {
+  border-color: rgba(23, 201, 100, 0.35);
+}
+
+/* Preserve original AiFORALL brand mark colors inside logo SVG */
+header a[aria-label="AiFORALL Home"] span,
+footer a[aria-label="AiFORALL Home"] span {
+  color: inherit;
+}
+
+/* Keep Find AI hero button & primary CTAs crisp in light mode */
+html.light input:focus-visible,
+html.light textarea:focus-visible,
+html.light select:focus-visible {
+  outline: none;
+  border-color: #0a0a0a;
+  box-shadow: 0 0 0 2px rgba(10, 10, 10, 0.12);
+}
+
+/* Clean table styling across /compare and /admin */
+table th {
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+table tbody tr:hover {
+  background-color: var(--surface-secondary);
+}
+
+/* Alternating subtle monochrome hero/header tint */
+header {
+  border-bottom: 1px solid var(--border-soft);
+}
+
+footer {
+  border-top: 1px solid var(--border-soft);
+  background-color: var(--surface-secondary);
+}
+
+/* Clean dark mode hero shell compatibility */
+html.dark .hero-agency-shell {
+  border-color: rgba(255, 255, 255, 0.12);
+}
