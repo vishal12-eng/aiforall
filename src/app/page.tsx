@@ -6,7 +6,6 @@ import {
   Compass,
   ExternalLink,
   Flame,
-  LayoutGrid,
   Newspaper,
   Rocket,
   Sparkles,
@@ -15,7 +14,7 @@ import {
 } from "lucide-react";
 import { CategoryIcon } from "@/components/icons/category-icon";
 import { NewsletterSection } from "@/components/home/newsletter-section";
-import { SmartSearch } from "@/components/search/smart-search";
+import { PremiumHero } from "@/components/home/premium-hero";
 import { ToolCard } from "@/components/tools/tool-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -151,107 +150,58 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero Section */}
-      <section className="relative rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-10 sm:px-10 sm:py-14 overflow-hidden">
-        <div
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-full max-w-[36rem] rounded-full bg-[#7957FF]/10 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative max-w-4xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#7957FF]/35 bg-[#7957FF]/10 px-3.5 py-1 text-xs font-medium text-[#A78BFA]">
-            <Sparkles className="h-3.5 w-3.5 text-[#20D5F2]" />
-            AiFORALL · Discover AI. Unlock Possibilities.
-          </div>
+      {/* Alwayzz-Inspired Editorial Hero Section */}
+      <PremiumHero
+        totalTools={stats.totalTools}
+        totalCategories={stats.totalCategories}
+        popularKeywords={POPULAR_KEYWORDS}
+      />
 
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text)] leading-[1.15]">
-            Discover the Best AI Tools for Everything.
-          </h1>
-          <p className="text-base sm:text-lg text-[var(--muted)] max-w-2xl mx-auto leading-relaxed">
-            Find the right AI tools for your work, creativity, business and
-            everyday tasks.
-          </p>
-
-          <div className="max-w-2xl mx-auto pt-1 space-y-3">
-            <SmartSearch
-              placeholder="What do you want to do with AI?"
-              mode="auto"
-              size="lg"
-            />
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-              <span className="text-[var(--muted)]">Popular:</span>
-              {POPULAR_KEYWORDS.map((kw) => (
-                <Link
-                  key={kw}
-                  href={`/tools?q=${encodeURIComponent(kw)}`}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--bg)]/70 px-2.5 py-1 text-[var(--muted)] hover:text-[var(--text)] hover:border-[#20D5F2]/60 transition-colors"
-                >
-                  {kw}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Link href="/tools">
-              <Button size="lg">
-                <Compass className="h-4 w-4" />
-                Explore All AI Tools ({stats.totalTools})
-              </Button>
+      {/* Core Category Showcase Pills & Live Directory Metrics */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {HERO_CATEGORY_SHOWCASE.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/categories/${cat.slug}`}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/70 px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[#7957FF] hover:text-[#A78BFA] transition-colors"
+            >
+              {cat.label}
             </Link>
-            <Link href="/categories">
-              <Button variant="outline" size="lg">
-                <LayoutGrid className="h-4 w-4" />
-                Browse All Categories ({stats.totalCategories})
-              </Button>
-            </Link>
-          </div>
+          ))}
+        </div>
 
-          {/* 12 Core Category Showcase Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
-            {HERO_CATEGORY_SHOWCASE.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/categories/${cat.slug}`}
-                className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/70 px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[#7957FF] hover:text-[#A78BFA] transition-colors"
-              >
-                {cat.label}
-              </Link>
-            ))}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[var(--border)]/80 text-center">
+          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
+              {stats.totalTools}
+            </div>
+            <div className="text-xs text-[var(--muted)] mt-0.5">
+              Total AI Tools
+            </div>
           </div>
-
-          {/* Live Database Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-[var(--border)]/80">
-            <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
-                {stats.totalTools}
-              </div>
-              <div className="text-xs text-[var(--muted)] mt-0.5">
-                Total AI Tools
-              </div>
+          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
+              {stats.totalCategories}
             </div>
-            <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
-                {stats.totalCategories}
-              </div>
-              <div className="text-xs text-[var(--muted)] mt-0.5">
-                Total Categories
-              </div>
+            <div className="text-xs text-[var(--muted)] mt-0.5">
+              Total Categories
             </div>
-            <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
-                {stats.totalTasks}
-              </div>
-              <div className="text-xs text-[var(--muted)] mt-0.5">
-                Total Tasks
-              </div>
+          </div>
+          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--text)]">
+              {stats.totalTasks}
             </div>
-            <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
-              <div className="text-xl sm:text-2xl font-bold font-mono text-[#20D5F2]">
-                {stats.recentlyAddedTools}
-              </div>
-              <div className="text-xs text-[var(--muted)] mt-0.5">
-                Recently Added
-              </div>
+            <div className="text-xs text-[var(--muted)] mt-0.5">
+              Total Tasks
+            </div>
+          </div>
+          <div className="rounded-xl bg-[var(--bg)]/70 border border-[var(--border)] p-3.5">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-[#20D5F2]">
+              {stats.recentlyAddedTools}
+            </div>
+            <div className="text-xs text-[var(--muted)] mt-0.5">
+              Recently Added
             </div>
           </div>
         </div>

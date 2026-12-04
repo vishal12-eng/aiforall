@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   Bookmark,
+  ChevronUp,
   GitCompare,
   LogOut,
   Menu,
@@ -15,6 +16,7 @@ import {
   Sparkles,
   Sun,
   User,
+  X,
 } from "lucide-react";
 import { AiForAllLogo } from "@/components/brand/logo";
 import { useApp } from "@/components/providers/app-provider";
@@ -53,6 +55,16 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -165,7 +177,7 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
               href="/favorites"
               aria-label="Saved Tools"
               title="Saved Tools"
-              className="relative rounded-lg p-1.5 sm:p-2 text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface-secondary)] transition-colors"
+              className="hidden sm:inline-flex relative rounded-lg p-1.5 sm:p-2 text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface-secondary)] transition-colors"
             >
               <Bookmark className="h-4 w-4" />
               {favoriteIds.size > 0 && (
@@ -321,9 +333,67 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
                 </Link>
               </div>
             )}
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
+              aria-label="Open directory menu"
+              className="agency-menu-pill"
+            >
+              <span>Menu</span>
+              <ChevronUp className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </header>
+
+      {drawerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full navigation menu"
+          className="agency-drawer-overlay"
+        >
+          <div className="agency-drawer-header">
+            <div onClick={() => setDrawerOpen(false)}>
+              <AiForAllLogo />
+            </div>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close directory menu"
+              className="agency-menu-pill"
+            >
+              <span>Close</span>
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <nav aria-label="Fullscreen drawer navigation" className="agency-drawer-nav">
+            {[
+              { label: "All AI Tools", href: "/tools" },
+              { label: "Categories", href: "/categories" },
+              { label: "Explore by Task", href: "/tasks" },
+              { label: "Free & Open Source", href: "/free-tools" },
+              { label: "Get in Touch", href: "/contact" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setDrawerOpen(false)}
+                className="agency-drawer-link"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="agency-drawer-footer">
+            <span>© {new Date().getFullYear()} AiFORALL. Discover AI. Unlock Possibilities.</span>
+            <span>2,780+ verified tools across 91 categories</span>
+          </div>
+        </div>
+      )}
 
       <Dialog
         open={searchOpen}

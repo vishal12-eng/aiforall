@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import {
+  Cedarville_Cursive,
+  Geist,
+  Geist_Mono,
+  Inter,
+  Source_Serif_4,
+} from "next/font/google";
 import { AppShell } from "@/components/layout/app-shell";
 import { AppProvider } from "@/components/providers/app-provider";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -22,6 +28,21 @@ const geist = Geist({
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const cedarville = Cedarville_Cursive({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-cursive",
   display: "swap",
 });
 
@@ -61,7 +82,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${geist.variable} ${geistMono.variable} antialiased`}
+      className={`dark ${inter.variable} ${geist.variable} ${geistMono.variable} ${sourceSerif.variable} ${cedarville.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] font-sans">

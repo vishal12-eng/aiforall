@@ -47,9 +47,23 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
 
     await expect(
       page.getByRole("heading", {
-        name: "Discover the Best AI Tools for Everything.",
+        name: /Discover AI tools aiforall/i,
       })
     ).toBeVisible();
+    await expect(page.locator(".hero-curve-arc")).toHaveCount(40);
+    await expect(page.locator(".hero-ticker-item")).toHaveCount(20);
+    await expect(page.locator(".hero-cta-primary")).toBeVisible();
+    await expect(page.locator(".hero-cta-secondary")).toBeVisible();
+
+    // Test Fullscreen Menu Drawer open & close
+    await page.getByRole("button", { name: "Open directory menu" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Full navigation menu" })
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Close directory menu" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Full navigation menu" })
+    ).toHaveCount(0);
 
     const styleAudit = await page.evaluate(() => {
       const bodyStyle = getComputedStyle(document.body);
