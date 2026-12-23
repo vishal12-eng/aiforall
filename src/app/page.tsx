@@ -15,10 +15,12 @@ import {
 import { CategoryIcon } from "@/components/icons/category-icon";
 import { NewsletterSection } from "@/components/home/newsletter-section";
 import { PremiumHero } from "@/components/home/premium-hero";
+import { DailyUpdatesBanner } from "@/components/tools/daily-updates-banner";
 import { ToolCard } from "@/components/tools/tool-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  getLaunchDigest,
   getPlatformStats,
   listActiveAds,
   listCategories,
@@ -115,6 +117,7 @@ export default async function HomePage() {
     popularTasks,
     guides,
     banners,
+    launchDigest,
   ] = await Promise.all([
     getPlatformStats(),
     listTools({ trending: true, sort: "popular", limit: 6 }),
@@ -128,6 +131,7 @@ export default async function HomePage() {
     listTasks({ popularOnly: true }),
     listGuides(),
     listActiveAds("homepage_banner"),
+    getLaunchDigest(),
   ]);
 
   const jsonLd = {
@@ -250,14 +254,15 @@ export default async function HomePage() {
         <ToolGrid tools={trendingRes.tools} />
       </section>
 
-      {/* 2. Recently Added AI Tools */}
-      <section>
+      {/* 2. Recently Added AI Tools (Daily & Weekly Updates) */}
+      <section className="space-y-5">
         <SectionHeader
           title="Recently Added AI Tools"
-          description="Newly verified AI platforms ordered by publication date."
+          description="Newly verified AI platforms launched daily and weekly from AiFORALL updates."
           href="/recently-added"
           icon={<Rocket className="h-3.5 w-3.5" />}
         />
+        <DailyUpdatesBanner digest={launchDigest} compact />
         <ToolGrid tools={recentlyAddedRes.tools} />
       </section>
 

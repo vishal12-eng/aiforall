@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import type { Category, Tool } from "@/types/database";
+import type { Category, LaunchWindow, Tool } from "@/types/database";
 
 const PRICING_OPTIONS = [
   "Free",
@@ -129,6 +129,10 @@ export function DiscoverExplorer({
   const [sort, setSort] = useState(
     searchParams.get("sort") || presetFlags.defaultSort || "newest"
   );
+  const [launchWindow, setLaunchWindow] = useState<LaunchWindow>(() => {
+    const w = searchParams.get("window");
+    return w === "daily" || w === "weekly" || w === "monthly" ? w : "all";
+  });
 
   const buildApiParams = (targetPage: number) => {
     const params = new URLSearchParams();
@@ -162,6 +166,7 @@ export function DiscoverExplorer({
       params.set("editorsChoice", "true");
     }
     if (sort) params.set("sort", sort);
+    if (launchWindow && launchWindow !== "all") params.set("window", launchWindow);
     params.set("page", String(targetPage));
     params.set("limit", String(pageSize));
     return params;
@@ -229,6 +234,7 @@ export function DiscoverExplorer({
     openSourceOnly,
     trendingOnly,
     sort,
+    launchWindow,
   ]);
 
   useEffect(() => {
@@ -274,11 +280,13 @@ export function DiscoverExplorer({
     setOpenSourceOnly(Boolean(presetFlags.openSource));
     setTrendingOnly(Boolean(presetFlags.trending));
     setSort(presetFlags.defaultSort || "newest");
+    setLaunchWindow("all");
   };
 
   const hasActiveFilters =
     Boolean(q.trim()) ||
     letter !== "All" ||
+    launchWindow !== "all" ||
     (!lockedCategorySlug && selectedCats.length > 0) ||
     selectedPricing.length > 0 ||
     selectedPlatforms.length > 0 ||
@@ -421,6 +429,39 @@ export function DiscoverExplorer({
             filtersOpen ? "block" : "hidden lg:block"
           )}
         >
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2.5">
+              Launch Updates
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { value: "all", label: "All Time" },
+                  { value: "daily", label: "Daily" },
+                  { value: "weekly", label: "Weekly" },
+                  { value: "monthly", label: "30 Days" },
+                ] as const
+              ).map((opt) => {
+                const active = launchWindow === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setLaunchWindow(opt.value)}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
+                      active
+                        ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
+                        : "border-[var(--border)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--text)]"
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2.5">
               Pricing Model

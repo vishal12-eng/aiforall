@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "sync:daily": "jiti scripts/daily-ai-tools-sync.ts",
+    "sync:weekly": "jiti scripts/daily-ai-tools-sync.ts --window=weekly"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -11,7 +11,7 @@ import {
 import { recordAuditLog } from "@/lib/db/admin-repo";
 import { listCategories, listTools } from "@/lib/db/catalog-repo";
 import { normalizeUrl, sanitizeText, slugify } from "@/lib/utils";
-import type { Category, ImportLogItem, PricingModel } from "@/types/database";
+import type { Category, ImportLogItem, LogoStatus, PricingModel } from "@/types/database";
 
 export interface ImportToolCandidate {
   name: string;
@@ -23,14 +23,24 @@ export interface ImportToolCandidate {
   pricing_model?: string;
   starting_price?: string;
   company_name?: string;
+  launch_date?: string | null;
+  published_at?: string;
   platforms?: string[];
   features?: string[];
   use_cases?: string[];
   has_api?: boolean;
   is_open_source?: boolean;
   is_verified?: boolean;
+  status?: "published" | "pending";
   source_url?: string;
   keywords?: string[];
+  logo_url?: string | null;
+  logo_source_url?: string | null;
+  logo_status?: LogoStatus;
+  logo_format?: string | null;
+  logo_last_verified_at?: string | null;
+  logo_alt_text?: string | null;
+  logo_notes?: string | null;
 }
 
 const KEYWORD_CATEGORY_RULES: Array<[RegExp, string]> = [
@@ -310,6 +320,8 @@ export async function importToolBatch(params: {
     pricing_model: PricingModel;
     starting_price: string;
     company_name: string;
+    launch_date: string | null;
+    published_at: string;
     features: string[];
     use_cases: string[];
     platforms: string[];
@@ -322,6 +334,13 @@ export async function importToolBatch(params: {
     verification_status: "verified" | "pending";
     source_url: string;
     status: "published" | "pending";
+    logo_url: string | null;
+    logo_source_url: string | null;
+    logo_status: LogoStatus;
+    logo_format: string | null;
+    logo_last_verified_at: string | null;
+    logo_alt_text: string | null;
+    logo_notes: string | null;
   }> = [];
 
   let skippedDuplicates = 0;
@@ -360,6 +379,13 @@ export async function importToolBatch(params: {
         : `${shortDesc} Official link: ${item.website_url.trim()}`;
 
     const verifiedFlag = Boolean(item.is_verified);
+    const hasVerifiedLogo = Boolean(item.logo_url && item.logo_status === "verified");
+    const resolvedLogoStatus: LogoStatus =
+      item.logo_status ?? (hasVerifiedLogo ? "verified" : item.logo_url ? "unverified" : "missing");
+    const resolvedPublishedAt =
+      item.published_at && !Number.isNaN(new Date(item.published_at).getTime())
+        ? item.published_at
+        : now;
 
     rowsToInsert.push({
       id: crypto.randomUUID(),
@@ -374,6 +400,8 @@ export async function importToolBatch(params: {
       pricing_model: pricing,
       starting_price: item.starting_price ?? "",
       company_name: sanitizeText(item.company_name ?? "").slice(0, 120),
+      launch_date: item.launch_date ?? null,
+      published_at: resolvedPublishedAt,
       features: item.features ?? [],
       use_cases: item.use_cases ?? [],
       platforms: item.platforms?.length ? item.platforms : ["Web"],
@@ -385,7 +413,16 @@ export async function importToolBatch(params: {
       is_verified: verifiedFlag,
       verification_status: verifiedFlag ? "verified" : "pending",
       source_url: item.source_url ?? params.sourceName,
-      status: params.publishImmediately === false ? "pending" : "published",
+      status: item.status ?? (params.publishImmediately === false ? "pending" : "published"),
+      logo_url: resolvedLogoStatus === "verified" ? item.logo_url ?? null : null,
+      logo_source_url: item.logo_source_url ?? null,
+      logo_status: resolvedLogoStatus,
+      logo_format: item.logo_format ?? null,
+      logo_last_verified_at:
+        resolvedLogoStatus === "verified" ? item.logo_last_verified_at ?? now : null,
+      logo_alt_text:
+        item.logo_alt_text ?? (resolvedLogoStatus === "verified" ? `${cleanName.slice(0, 100)} official logo` : null),
+      logo_notes: item.logo_notes ?? null,
     });
   }
 
@@ -400,6 +437,13 @@ export async function importToolBatch(params: {
           id: r.id,
           name: r.name,
           slug: r.slug,
+          logo_url: r.logo_url,
+          logo_source_url: r.logo_source_url,
+          logo_status: r.logo_status,
+          logo_format: r.logo_format,
+          logo_last_verified_at: r.logo_last_verified_at,
+          logo_alt_text: r.logo_alt_text,
+          logo_notes: r.logo_notes,
           short_description: r.short_description,
           description: r.description,
           website_url: r.website_url,
@@ -410,6 +454,7 @@ export async function importToolBatch(params: {
           pricing_details: r.pricing_model === "Unknown" ? "Pricing not verified yet." : r.pricing_model,
           starting_price: r.starting_price,
           company_name: r.company_name,
+          launch_date: r.launch_date,
           features: r.features,
           use_cases: r.use_cases,
           platforms: r.platforms,
@@ -424,33 +469,80 @@ export async function importToolBatch(params: {
           source_url: r.source_url,
           status: r.status,
           is_active: true,
-          published_at: now,
+          published_at: r.published_at,
           last_verified_at: r.is_verified ? now : null,
         }));
         const { error } = await supabase.from("tools").insert(chunk);
         if (error) throw new Error(error.message);
       }
+
+      try {
+        const { data: allTasks } = await supabase
+          .from("tasks")
+          .select("id, category_id");
+        if (allTasks && allTasks.length > 0) {
+          const ttRows: Array<{ tool_id: string; task_id: string; relevance_score: number }> = [];
+          for (const r of rowsToInsert) {
+            const matched = allTasks
+              .filter((tk) => tk.category_id === r.category_id)
+              .slice(0, 3);
+            for (let idx = 0; idx < matched.length; idx += 1) {
+              ttRows.push({
+                tool_id: r.id,
+                task_id: matched[idx].id,
+                relevance_score: 90 - idx * 5,
+              });
+            }
+          }
+          if (ttRows.length > 0) {
+            await supabase.from("tool_tasks").upsert(ttRows);
+          }
+        }
+      } catch {
+        // Non-blocking task mapping
+      }
     } else {
       const db = await getLocalDb();
+      const taskRows = db.exec("SELECT id, category_id FROM tasks WHERE category_id IS NOT NULL");
+      const tasksByCat = new Map<string, string[]>();
+      for (const row of taskRows[0]?.values ?? []) {
+        const tid = String(row[0]);
+        const cid = String(row[1]);
+        const list = tasksByCat.get(cid) ?? [];
+        list.push(tid);
+        tasksByCat.set(cid, list);
+      }
+
       db.run("BEGIN TRANSACTION;");
       try {
         const stmt = db.prepare(`
           INSERT OR IGNORE INTO tools (
-            id, name, slug, logo_url, description, short_description, website_url,
+            id, name, slug, logo_url, logo_source_url, logo_status, logo_format,
+            logo_last_verified_at, logo_alt_text, logo_notes, description, short_description, website_url,
             category_id, secondary_categories, pricing_model, pricing_details,
             starting_price, company_name, launch_date, features, use_cases, pros,
             limitations, platforms, tags, keywords, screenshots, is_featured, is_sponsored,
             is_editors_choice, is_trending, is_verified, is_free, has_free_trial,
             is_active, has_api, is_open_source, verification_status, normalized_url,
             source_url, status, last_verified_at, published_at, created_at, updated_at
-          ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, '[]', '[]', ?, ?, ?, '[]', 0, 0, 0, 0, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', '[]', ?, ?, ?, '[]', 0, 0, 0, 0, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
+        const ttStmt = db.prepare(
+          "INSERT OR IGNORE INTO tool_tasks (tool_id, task_id, relevance_score) VALUES (?, ?, ?)"
+        );
 
         for (const r of rowsToInsert) {
           stmt.run([
             r.id,
             r.name,
             r.slug,
+            r.logo_url,
+            r.logo_source_url,
+            r.logo_status,
+            r.logo_format,
+            r.logo_last_verified_at,
+            r.logo_alt_text,
+            r.logo_notes,
             r.description,
             r.short_description,
             r.website_url,
@@ -462,6 +554,7 @@ export async function importToolBatch(params: {
               : r.pricing_model,
             r.starting_price,
             r.company_name,
+            r.launch_date,
             JSON.stringify(r.features),
             JSON.stringify(r.use_cases),
             JSON.stringify(r.platforms),
@@ -477,12 +570,18 @@ export async function importToolBatch(params: {
             r.source_url,
             r.status,
             r.is_verified ? now : null,
-            now,
+            r.published_at,
             now,
             now,
           ]);
+
+          const matchedTasks = (tasksByCat.get(r.category_id) ?? []).slice(0, 3);
+          for (let idx = 0; idx < matchedTasks.length; idx += 1) {
+            ttStmt.run([r.id, matchedTasks[idx], 90 - idx * 5]);
+          }
         }
         stmt.free();
+        ttStmt.free();
         db.run("COMMIT;");
         persistLocalDb(db);
       } catch (err) {
@@ -520,11 +619,16 @@ export async function importToolBatch(params: {
     });
   }
 
+  const verifiedLogos = rowsToInsert.filter((r) => r.logo_status === "verified").length;
+  const addedSlugs = rowsToInsert.map((r) => r.slug);
+
   return {
     totalProcessed: params.items.length,
     imported: rowsToInsert.length,
     skippedDuplicates,
     skippedInvalid,
+    verifiedLogos,
+    addedSlugs,
   };
 }
 

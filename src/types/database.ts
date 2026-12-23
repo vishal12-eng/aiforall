@@ -8,6 +8,7 @@ export type PricingModel =
 
 export type VerificationStatus = "verified" | "pending" | "rejected";
 export type LogoStatus = "verified" | "unverified" | "missing" | "broken";
+export type LaunchWindow = "all" | "daily" | "weekly" | "monthly";
 
 export type PlatformType =
   | "Web"
@@ -131,6 +132,20 @@ export interface ImportLogItem {
   status: string;
   notes: string;
   created_by: string | null;
+  created_at: string;
+}
+
+export interface DailyUpdateItem {
+  id: string;
+  update_date: string;
+  window_type: "daily" | "weekly" | "manual";
+  title: string;
+  summary: string;
+  tools_added: number;
+  verified_logos: number;
+  sources_checked: Array<{ source: string; fetched: number; added: number }>;
+  added_tool_slugs: string[];
+  status: string;
   created_at: string;
 }
 
@@ -271,6 +286,7 @@ export interface ToolQueryOptions {
   hasApiOnly?: boolean;
   includeInactive?: boolean;
   taskSlug?: string;
+  launchWindow?: LaunchWindow;
   status?: ToolStatus | "all";
   page?: number;
   limit?: number;

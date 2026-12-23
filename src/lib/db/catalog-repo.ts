@@ -13,6 +13,7 @@ import {
 import type {
   AdvertisementItem,
   Category,
+  DailyUpdateItem,
   GuideItem,
   PlatformStats,
   Review,
@@ -302,6 +303,17 @@ function matchesPlatform(toolPlatforms: string[], selected: string): boolean {
   return false;
 }
 
+function getToolEffectiveTimestamp(tool: Pick<Tool, "published_at" | "launch_date">): number {
+  const pubMs = new Date(tool.published_at).getTime();
+  const launchMs = tool.launch_date ? new Date(tool.launch_date).getTime() : 0;
+  return Math.max(Number.isFinite(pubMs) ? pubMs : 0, Number.isFinite(launchMs) ? launchMs : 0);
+}
+
+function getWindowCutoffMs(windowType: "daily" | "weekly" | "monthly"): number {
+  const days = windowType === "daily" ? 2 : windowType === "weekly" ? 7 : 30;
+  return Date.now() - days * 24 * 60 * 60 * 1000;
+}
+
 function filterAndSortTools(tools: Tool[], options: ToolQueryOptions): {
   tools: Tool[];
   total: number;
@@ -352,6 +364,11 @@ function filterAndSortTools(tools: Tool[], options: ToolQueryOptions): {
 
   if (options.editorsChoice) {
     filtered = filtered.filter((t) => t.is_editors_choice);
+  }
+
+  if (options.launchWindow && options.launchWindow !== "all") {
+    const cutoff = getWindowCutoffMs(options.launchWindow);
+    filtered = filtered.filter((t) => getToolEffectiveTimestamp(t) >= cutoff);
   }
 
   if (options.letter) {
@@ -738,4 +755,102 @@ export async function listActiveAds(
     : "SELECT * FROM advertisements WHERE status = 'active' ORDER BY created_at DESC";
   const rows = await queryAll(sql, placement ? [placement] : []);
   return rows.map(mapAdRow);
+}
+
+function parseJsonArray<T>(val: unknown, fallback: T[] = []): T[] {
+  if (Array.isArray(val)) return val as T[];
+  if (typeof val === "string") {
+    try {
+      const parsed = JSON.parse(val);
+      return Array.isArray(parsed) ? (parsed as T[]) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
+function mapDailyUpdateRow(row: Record<string, unknown>): DailyUpdateItem {
+  const windowRaw = String(row.window_type ?? "daily");
+  const window_type: DailyUpdateItem["window_type"] =
+    windowRaw === "weekly" || windowRaw === "manual" ? windowRaw : "daily";
+  return {
+    id: String(row.id),
+    update_date: String(row.update_date ?? ""),
+    window_type,
+    title: String(row.title ?? ""),
+    summary: String(row.summary ?? ""),
+    tools_added: Number(row.tools_added ?? 0),
+    verified_logos: Number(row.verified_logos ?? 0),
+    sources_checked: parseJsonArray<{ source: string; fetched: number; added: number }>(
+      row.sources_checked
+    ),
+    added_tool_slugs: parseJsonArray<string>(row.added_tool_slugs),
+    status: String(row.status ?? "completed"),
+    created_at: String(row.created_at ?? ""),
+  };
+}
+
+export async function listDailyUpdates(limit = 14): Promise<DailyUpdateItem[]> {
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await getSupabaseReader();
+      const { data, error } = await supabase
+        .from("daily_updates")
+        .select("*")
+        .order("update_date", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) return [];
+      return (data ?? []).map((r) => mapDailyUpdateRow(r as Record<string, unknown>));
+    } catch {
+      return [];
+    }
+  }
+
+  try {
+    const rows = await queryAll(
+      "SELECT * FROM daily_updates ORDER BY update_date DESC, created_at DESC LIMIT ?",
+      [limit]
+    );
+    return rows.map(mapDailyUpdateRow);
+  } catch {
+    return [];
+  }
+}
+
+export async function getLaunchDigest(): Promise<{
+  dailyCount: number;
+  weeklyCount: number;
+  monthlyCount: number;
+  latestUpdate: DailyUpdateItem | null;
+  updates: DailyUpdateItem[];
+}> {
+  const [allRes, updates] = await Promise.all([
+    listTools({ sort: "newest", limit: 5000 }),
+    listDailyUpdates(10),
+  ]);
+
+  const dailyCutoff = getWindowCutoffMs("daily");
+  const weeklyCutoff = getWindowCutoffMs("weekly");
+  const monthlyCutoff = getWindowCutoffMs("monthly");
+
+  let dailyCount = 0;
+  let weeklyCount = 0;
+  let monthlyCount = 0;
+
+  for (const t of allRes.tools) {
+    const ts = getToolEffectiveTimestamp(t);
+    if (ts >= dailyCutoff) dailyCount += 1;
+    if (ts >= weeklyCutoff) weeklyCount += 1;
+    if (ts >= monthlyCutoff) monthlyCount += 1;
+  }
+
+  return {
+    dailyCount,
+    weeklyCount,
+    monthlyCount,
+    latestUpdate: updates[0] ?? null,
+    updates,
+  };
 }

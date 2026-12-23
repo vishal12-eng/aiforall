@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DiscoverExplorer } from "@/components/discover/discover-explorer";
 import { listCategories, listTools } from "@/lib/db/catalog-repo";
-import type { ToolQueryOptions } from "@/types/database";
+import type { LaunchWindow, ToolQueryOptions } from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Explore 2,000+ AI Tools",
@@ -33,6 +33,11 @@ export default async function ToolsDirectoryPage({
   const openSourceOnly = sp.openSource === "true";
   const verifiedOnly = sp.verified === "true";
   const hasApiOnly = sp.hasApi === "true";
+  const rawWindow = typeof sp.window === "string" ? sp.window : "all";
+  const launchWindow: LaunchWindow =
+    rawWindow === "daily" || rawWindow === "weekly" || rawWindow === "monthly"
+      ? rawWindow
+      : "all";
   const page = Math.max(1, Number(sp.page || 1));
 
   const [categories, initial] = await Promise.all([
@@ -50,6 +55,7 @@ export default async function ToolsDirectoryPage({
       openSourceOnly,
       verifiedOnly,
       hasApiOnly,
+      launchWindow,
       page,
       limit: 24,
     }),

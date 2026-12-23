@@ -1,0 +1,72 @@
+name: Daily AI Tools Launch Sync
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      window:
+        description: "Launch discovery window (daily or weekly)"
+        required: false
+        default: "daily"
+        type: choice
+        options:
+          - daily
+          - weekly
+
+permissions:
+  contents: write
+
+jobs:
+  daily-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run daily AI tools discovery and official logo check
+        run: |
+          if [ "${{ github.event.inputs.window }}" = "weekly" ]; then
+            npm run sync:weekly
+          else
+            npm run sync:daily
+          fi
+
+      - name: Verify TypeScript & directory database integrity
+        run: |
+          npx tsc --noEmit
+          node -e '
+            const fs = require("fs");
+            const initSqlJs = require("sql.js");
+            initSqlJs().then((SQL) => {
+              const db = new SQL.Database(fs.readFileSync("data/aiforall.db"));
+              const row = db.exec("SELECT COUNT(*) total, COUNT(DISTINCT slug) uniq, SUM(CASE WHEN status=\"published\" AND is_active=1 THEN 1 ELSE 0 END) pub FROM tools")[0].values[0];
+              if (row[0] < 2000 || row[0] !== row[1]) {
+                throw new Error("DB integrity failure: " + JSON.stringify(row));
+              }
+              const brokenFk = db.exec("SELECT COUNT(*) FROM tools t LEFT JOIN categories c ON c.id = t.category_id WHERE c.id IS NULL")[0].values[0][0];
+              if (brokenFk > 0) throw new Error("Broken category FK count: " + brokenFk);
+              console.log("DB integrity OK:", { total: row[0], uniqueSlugs: row[1], published: row[2] });
+            });
+          '
+
+      - name: Commit and push updated AI tools database
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/aiforall.db
+          if git diff --cached --quiet; then
+            echo "No database changes to commit."
+          else
+            git commit -m "chore(sync): automated daily & weekly AI tools update ($(date -u +%Y-%m-%d))"
+            git push
+          fi

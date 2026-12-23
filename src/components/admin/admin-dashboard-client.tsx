@@ -33,6 +33,7 @@ import { cn, formatDate } from "@/lib/utils";
 import type {
   AdvertisementItem,
   Category,
+  DailyUpdateItem,
   ImportLogItem,
   PricingModel,
   Profile,
@@ -73,6 +74,7 @@ export function AdminDashboardClient({
   initialSettings,
   initialAuditLogs,
   initialImportLogs = [],
+  initialDailyUpdates = [],
 }: {
   initialTab?: AdminTab;
   initialOverview: {
@@ -121,6 +123,7 @@ export function AdminDashboardClient({
     created_at: string;
   }>;
   initialImportLogs?: ImportLogItem[];
+  initialDailyUpdates?: DailyUpdateItem[];
 }) {
   const { toast } = useApp();
   const [tab, setTab] = useState<AdminTab>(initialTab);
@@ -154,6 +157,9 @@ export function AdminDashboardClient({
   );
   const [importLogs, setImportLogs] =
     useState<ImportLogItem[]>(initialImportLogs);
+  const [dailyUpdates, setDailyUpdates] =
+    useState<DailyUpdateItem[]>(initialDailyUpdates);
+  const [syncingDaily, setSyncingDaily] = useState(false);
   const [csvText, setCsvText] = useState(
     "name,website_url,category,pricing_model,short_description,company_name,platforms,has_api,is_open_source\n"
   );
@@ -432,6 +438,29 @@ export function AdminDashboardClient({
       toast(err instanceof Error ? err.message : "Failed", "error");
     } finally {
       setVerifyingUrls(false);
+    }
+  };
+
+  const handleRunDailySync = async (windowMode: "daily" | "weekly") => {
+    setSyncingDaily(true);
+    try {
+      const res = await fetch("/api/admin/daily-sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ window: windowMode }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Daily sync failed");
+      if (data.digest?.updates) setDailyUpdates(data.digest.updates);
+      toast(
+        `${windowMode === "weekly" ? "Weekly" : "Daily"} sync complete: +${data.summary.imported} tools added (${data.summary.verifiedLogos} verified logos).`,
+        "success"
+      );
+      await refreshAll();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Sync failed", "error");
+    } finally {
+      setSyncingDaily(false);
     }
   };
 
@@ -1122,6 +1151,57 @@ export function AdminDashboardClient({
             </form>
 
             <div className="space-y-6">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+                <h2 className="text-base font-semibold text-[var(--text)] flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-[#17c964]" />
+                  Daily & Weekly Automated Launch Sync
+                </h2>
+                <p className="text-xs text-[var(--muted)]">
+                  Fetch newly launched daily and weekly AI tools, check reachability,
+                  verify authentic official logos, assign categories/tasks, and publish
+                  a Daily Updates entry.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={syncingDaily}
+                    onClick={() => handleRunDailySync("daily")}
+                  >
+                    {syncingDaily ? "Syncing..." : "Run Daily Sync Now"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={syncingDaily}
+                    onClick={() => handleRunDailySync("weekly")}
+                  >
+                    Run Weekly Catch-Up Sync
+                  </Button>
+                </div>
+                {dailyUpdates.length > 0 && (
+                  <div className="space-y-2 pt-2 border-t border-[var(--border)]/60 text-xs max-h-44 overflow-y-auto">
+                    {dailyUpdates.slice(0, 5).map((upd) => (
+                      <div
+                        key={upd.id}
+                        className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)]/40 pb-1.5"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-semibold text-[var(--text)]">
+                            {upd.title}
+                          </span>{" "}
+                          <Badge variant="success">+{upd.tools_added} tools</Badge>
+                        </div>
+                        <span className="text-[var(--muted)] font-mono">
+                          {upd.update_date}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
                 <h2 className="text-base font-semibold text-[var(--text)] flex items-center gap-2">
                   <Globe className="h-4 w-4 text-[#20D5F2]" />

@@ -14,7 +14,7 @@ import {
   getAdminOverview,
   getSiteSettings,
 } from "@/lib/db/admin-repo";
-import { listCategories, listTools } from "@/lib/db/catalog-repo";
+import { listCategories, listDailyUpdates, listTools } from "@/lib/db/catalog-repo";
 import { listImportLogs } from "@/lib/import/tool-importer";
 
 export const metadata: Metadata = {
@@ -55,6 +55,7 @@ export async function renderAdminPage(
     settings,
     auditLogs,
     importLogs,
+    dailyUpdates,
   ] = await Promise.all([
     getAdminOverview(),
     listTools({ status: "all", includeInactive: true, limit: 50 }),
@@ -69,6 +70,7 @@ export async function renderAdminPage(
     getSiteSettings(),
     adminListAuditLogs(),
     listImportLogs(),
+    listDailyUpdates(12),
   ]);
 
   return (
@@ -89,6 +91,7 @@ export async function renderAdminPage(
       initialSettings={settings}
       initialAuditLogs={auditLogs}
       initialImportLogs={importLogs}
+      initialDailyUpdates={dailyUpdates}
     />
   );
 }

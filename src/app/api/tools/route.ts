@@ -6,6 +6,13 @@ import type { ToolQueryOptions } from "@/types/database";
 export async function GET(request: NextRequest) {
   try {
     const sp = request.nextUrl.searchParams;
+    const rawWindow = sp.get("window");
+    const launchWindow =
+      rawWindow === "daily" ||
+      rawWindow === "weekly" ||
+      rawWindow === "monthly"
+        ? rawWindow
+        : undefined;
     const options: ToolQueryOptions = {
       search: sp.get("q") || sp.get("search") || undefined,
       category: sp.get("category") || undefined,
@@ -21,6 +28,7 @@ export async function GET(request: NextRequest) {
       verifiedOnly: sp.get("verified") === "true" ? true : undefined,
       hasApiOnly: sp.get("hasApi") === "true" ? true : undefined,
       taskSlug: sp.get("task") || undefined,
+      launchWindow,
       page: Number(sp.get("page") || 1),
       limit: Number(sp.get("limit") || 18),
     };

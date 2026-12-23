@@ -353,6 +353,22 @@ function createSchema(db: Database) {
       created_by TEXT REFERENCES profiles(id) ON DELETE SET NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS daily_updates (
+      id TEXT PRIMARY KEY,
+      update_date TEXT NOT NULL,
+      window_type TEXT NOT NULL DEFAULT 'daily',
+      title TEXT NOT NULL,
+      summary TEXT NOT NULL DEFAULT '',
+      tools_added INTEGER NOT NULL DEFAULT 0,
+      verified_logos INTEGER NOT NULL DEFAULT 0,
+      sources_checked TEXT NOT NULL DEFAULT '[]',
+      added_tool_slugs TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'completed',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_daily_updates_date ON daily_updates(update_date, created_at);
   `);
 
   // Idempotent migration for pre-existing local SQLite databases

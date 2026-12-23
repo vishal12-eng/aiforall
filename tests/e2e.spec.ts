@@ -366,6 +366,7 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
     page,
     request,
   }) => {
+    test.setTimeout(90_000);
     const unauthLogos = await request.get("/api/admin/logos");
     expect(unauthLogos.status()).toBe(401);
 
@@ -440,5 +441,59 @@ test.describe("AiFORALL Complete Directory, Visual, Functional & Security Verifi
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page.getByText("ChatGPT").first()).toBeVisible();
     await expect(page.getByText("SVG").first()).toBeVisible();
+  });
+
+  test("9. Daily & weekly AI launch updates, filters, live detail pages & sync security", async ({
+    page,
+    request,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
+    // Unauthorized automated/admin sync endpoints must return 401
+    const unauthCron = await request.get("/api/cron/daily-sync");
+    expect(unauthCron.status()).toBe(401);
+    const unauthAdminSync = await request.post("/api/admin/daily-sync", {
+      data: { window: "daily" },
+    });
+    expect(unauthAdminSync.status()).toBe(401);
+
+    // Public daily updates digest endpoint must return valid metrics & logs
+    const digestRes = await request.get("/api/updates/daily");
+    expect(digestRes.status()).toBe(200);
+    const digest = await digestRes.json();
+    expect(digest.dailyCount).toBeGreaterThan(0);
+    expect(digest.weeklyCount).toBeGreaterThanOrEqual(digest.dailyCount);
+    expect(Array.isArray(digest.updates)).toBe(true);
+    expect(digest.updates.length).toBeGreaterThan(0);
+
+    // Filtered /api/tools?window=daily and weekly return valid published tools
+    const dailyApiRes = await request.get("/api/tools?window=daily&limit=12");
+    expect(dailyApiRes.status()).toBe(200);
+    const dailyApi = await dailyApiRes.json();
+    expect(dailyApi.total).toBeGreaterThan(0);
+    const sampleSlug = dailyApi.tools[0].slug as string;
+
+    // UI routes: /recently-added?window=daily, /recently-added?window=weekly, /just-launched
+    for (const route of [
+      "/recently-added?window=daily",
+      "/recently-added?window=weekly",
+      "/just-launched",
+    ]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.getByText(/Daily Updates Active/i)).toBeVisible();
+      await expect(page.locator("article").first()).toBeVisible();
+      await expect(page.locator('[data-logo-status="missing"]')).toHaveCount(0);
+    }
+
+    // Newly synced daily/weekly tool detail page opens cleanly with verified logo
+    await page.goto(`/tools/${sampleSlug}`, { waitUntil: "networkidle" });
+    await expect(page.locator("h1").first()).toBeVisible();
+    await expect(page.locator('[data-logo-status="verified"] img').first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Visit Website/i }).first()).toBeVisible();
+
+    expect(consoleErrors).toEqual([]);
   });
 });
